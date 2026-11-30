@@ -1,0 +1,33 @@
+import { defineWorkspace } from 'vitest/config'
+
+export default defineWorkspace([
+  // Unit tests - fast, isolated, no external dependencies
+  {
+    test: {
+      name: 'unit',
+      include: ['**/*.{test,spec}.{ts,tsx}'],
+      exclude: ['**/node_modules/**', '**/e2e/**', '**/playwright/**', '**/*.integration.test.{ts,tsx}'],
+      environment: 'jsdom',
+      setupFiles: ['./test/setup.ts'],
+      coverage: {
+        enabled: true,
+      },
+    },
+  },
+  // Integration tests - require database, test API routes
+  {
+    test: {
+      name: 'integration',
+      include: ['**/*.integration.test.{ts,tsx}'],
+      environment: 'node',
+      setupFiles: ['./test/setup-integration.ts'],
+      testTimeout: 30000,
+      hookTimeout: 15000,
+      poolOptions: {
+        threads: {
+          singleThread: true,
+        },
+      },
+    },
+  },
+])
